@@ -1,0 +1,1003 @@
+Knowledge-Based Systems 63 (2014) 15–23
+
+Contents lists available at ScienceDirect
+
+Knowledge-Based Systems
+journal homepage: www.elsevier.com/locate/knosys
+
+Robust outlier detection using the instability factor
+Jihyun Ha, Seulgi Seok, Jong-Seok Lee ⇑
+Department of Industrial Engineering, Sungkyunkwan University, Suwon 440-746, Republic of Korea
+
+a r t i c l e
+
+i n f o
+
+Article history:
+Received 15 August 2013
+Received in revised form 1 March 2014
+Accepted 1 March 2014
+Available online 24 March 2014
+Keywords:
+Outlier detection
+Noise removal
+Instability factor
+Nearest neighbors
+Data mining
+
+a b s t r a c t
+Since outlier detection is applicable to various ﬁelds such as the ﬁnancial, telecommunications, medical,
+and commercial industries, its importance is radically increasing. Receiving such great attention has led
+to the development of many detection methods, most of which pertain to either the distance-based
+approach or the density-based approach. However, each approach has intrinsic weaknesses. The former
+hardly detects local outliers, while the latter has the low density patterns problem. To overcome these
+weaknesses, we proposed a new detection method that introduces the instability factor of a data point
+by utilizing the concept of the center of gravity. The proposed method can be ﬂexibly used for both local
+and global detection of outliers by controlling its parameter. In addition, it offers the instability plot
+containing useful information about the number and size of clusters in data. Numerical experiments
+based on artiﬁcial and real datasets show the effectiveness of the proposed method.
+Ó 2014 Elsevier B.V. All rights reserved.
+
+1. Introduction
+Outlier detection (also known as anomaly detection) refers to
+detecting patterns in data that do not conform to an established
+normal behavior [3]. Either detecting or eliminating outliers is a
+necessary preprocessing step in data analysis. Filtering out noise
+information from data helps to improve the performance of predictive models. On the other hand, outlier detection sometimes helps
+us discover useful information from the detected outliers [15]. For
+example, we can recognize how irregular credit card transactions
+occur by examining the detected fraudulent transactions, which
+are considered as outliers in the credit card database. Nonetheless,
+this research considers outlier detection as noise removal. Two scenarios (supervised and unsupervised) are used when developing and
+applying outlier detection methods. The former is a situation in
+which a dataset contains information about the class of objects
+that is normal or abnormal, and the latter does not have such class
+information. In this study, we developed a new method for outlier
+detection by focusing on the unsupervised case. Since outlier
+detection can be applied to various ﬁelds such as intrusion detection, fraud detection, fault detection, health monitoring systems,
+and detection of ecosystem disturbances, many detection methods
+have been proposed. Earlier studies have used traditional statistical
+methods using reference distributions [1,8,22], depth-based
+approaches [11], and clustering approaches [9]. However, most of
+⇑ Corresponding author. Tel.: +82 31 290 7608; fax: +82 31 290 7610.
+E-mail addresses: haaforever@naver.com (J. Ha), smile9188@naver.com (S. Seok),
+jongseok@skku.edu (J.-S. Lee).
+http://dx.doi.org/10.1016/j.knosys.2014.03.001
+0950-7051/Ó 2014 Elsevier B.V. All rights reserved.
+
+the recent detection methods are categorized as either distancebased or density-based approaches.
+Distance-based approaches basically compute the distance between an object and its nearest neighbor, and then compare the
+distances for all of the objects. The underlying principle is that
+an object that is far from its neighbors is likely to be an outlier
+[13]. Examples of distance-based approaches include the
+DB(e, p)-outliers method proposed by Knorr and Ng [14], the outlier scoring method based on k-nearest neighbor (kNN) distances
+[20], the in-degree-based detection method [7], and the resolution-based outlier factor developed by Fan et al. [5]. These approaches are simple and fast, and are therefore applied to large
+datasets. However, they do not work properly if various degrees
+of cluster density exist in data. Also, it is not easy to select an
+appropriate value for the model parameters that determine the
+size of the neighborhood around an object, which is critical to
+detection performance.
+Density-based approaches are distinct from distance-based approaches in that they compare the density of an object’s neighborhood with that of its neighbor’s neighborhood. As the density
+difference becomes relatively larger than that of the other objects,
+the object under consideration is likely to be an outlier. An early
+study was conducted by Breunig et al. [2], and their method is
+called the local outlier factor (LOF). Rather than examining an individual object, the local correlation integral (LOCI) method proposed by Papadimitriou et al. [19] looks for groups of outliers. Jin
+et al. [10] developed a method of ranking outliers that considers
+both the neighbors and the reverse neighbors of an object in order
+to estimate its density distribution. The LOF method was extended
+
+16
+
+J. Ha et al. / Knowledge-Based Systems 63 (2014) 15–23
+
+in a study by Kriegel et al. [16]. They suggested local outlier probabilities (LoOP) ranging from 0 to 1, so that the outlierness scores
+can be interpreted directly. These methods perform well, although
+a given dataset has various degrees of cluster density. However, if
+low density patterns exist in data, the detection performance of
+these methods rapidly deteriorates [23]. Since density-based
+approaches are sensitive to the choice of parameter used to determine the size of the neighborhood to be examined, choosing the
+best parameter is a critical issue, as is the case with distance-based
+approaches.
+In this study we propose a new method, based on the notion of
+the center of gravity in physics, which could overcome the weaknesses of the existing approaches. The center of gravity, which is
+the same as the center of mass, represents a geometric property
+of an object. It divides the weight of an object, so that it is not
+biased. An object with a low center of gravity from its surface is
+balanced, whereas an object with a high center of gravity is unstable. Our proposed method was inspired by the fact that the center
+of gravity is related to the stability of an object, and we applied this
+notion to develop a new outlier detection method. Each object in
+data is included in a group with its nearest neighbors, and the center of gravity of the group changes as the size of the group increases. If an outlier is included in a certain neighborhood set,
+then the size of the neighborhood increases. The center of gravity
+then moves from the current location to another location. The
+movement variation is greater for an outlier than for normal
+objects. Using this property, we introduced a new measure for
+outlierness that we named the instability factor. Similar to existing
+distance-based and density-based approaches, the algorithm of our
+method also begins with ﬁnding nearest neighbors of an object in
+order to ﬁnd the center of gravity in the neighborhood set. Since
+the subsequent step is to measure distances between consecutive
+centers of gravity, the proposed method could be called a distance-based approach. However, our proposed method is distinct
+from other distance-based methods in that it does not directly utilize distances between objects. The proposed method has several
+properties that are better than those of existing detection methods.
+The rest of this paper is organized as follows. In Section 2, we
+discuss the weaknesses of distance-based and density-based
+approaches. In Section 3, we propose a new method for outlier
+detection, and describe its strengths compared to those of existing
+methods. In Section 4, we discuss the results of numerical experiments based on synthetic and real datasets that were conducted to
+show the effectiveness of the proposed method. Section 5 features
+the conclusions of this study.
+
+**********
+**********
+**********
+**********
+**********
+**********
+**********
+**********
+**********
+**********
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+Fig. 1. Example illustrating a local density problem.
+
+* ********************* *********
+
+*
+
+*
+
+*
+
+**
+
+*******
+
+*
+
+*
+
+*
+
+*
+
+*
+*
+
+Fig. 2. Example illustrating a low density patterns problem.
+
+and its neighbors, they fail to detect the red outlier. Instead, such
+approaches declare the sparse cluster as outliers, which is
+deﬁnitely not our expectation. The local density problem can be
+addressed by introducing the concept of local outliers, which is
+what density-based approaches practice in their algorithms.
+However, there is another problem with density-based approaches,
+which is described in the next subsection.
+
+2.2. Low density patterns problem
+2. Problems with existing approaches
+As we brieﬂy mentioned in the previous section, there are several known weaknesses of the existing distance-based and densitybased approaches. These include local density problem, low density patterns problem, and vulnerability to model parameters. In
+this section we review the problems in detail with illustrative
+examples.
+2.1. Local density problem
+The local density problem, which is related to different degrees
+of cluster density, generally occurs with distance-based approaches [2]. Fig. 1 shows a representative example of the local
+density problem. The 2-dimensional dataset in this ﬁgure consists
+of a total of 201 objects: 100 objects forming a dense cluster at the
+left corner, another 100 objects in a sparse cluster, and one object
+colored red that is regarded as an outlier. Since distance-based
+approaches rank outliers based on the distances between an object
+
+If an outlier is located near patterns or clusters with low densities, then density-based approaches barely detect the outlier [23].
+This is called the local density patterns problem. This problem
+arises when there is not a large difference between the neighborhood density of an outlier and the neighborhood densities of its
+nearest objects. The example shown in Fig. 2 helps to illustrate
+the low density patterns problem, where the object that we would
+like to detect as an outlier is also colored red.1
+Density-based approaches must ﬁrst decide the size of the
+neighborhood of an object; in this example we chose 10. Imagine
+the smallest circle containing the red point and its 10 nearest
+neighbors, and another circle that encloses any point on the
+straight line and its 10 nearest neighbors. Since the densities of
+these circles are similar, comparing them becomes useless for
+detecting the outlier. This example demonstrates that densitybased approaches would not work for cases of outliers with
+1
+For interpretation of color in Figs. 1–3,5,6,8–10, the reader is referred to the web
+version of this article.
+
+J. Ha et al. / Knowledge-Based Systems 63 (2014) 15–23
+
+arbitrarily shaped and thin patterns of clusters that can be
+obtained from real-world applications [17].
+2.3. Vulnerability to model parameters
+Both distance-based and density-based outlier detection
+methods share a vulnerability to model parameters. In particular,
+the neighborhood size (which is usually deﬁned by the number
+of nearest neighbors k) greatly affects the performance of outlier
+detection methods. Given the pre-determined value of k, we examine the neighborhood of an object and the neighborhood of its
+neighbors. We then decide if the object under our consideration
+is an outlier. Therefore, failing to select a suitable value for k would
+result in poor detection models. We discuss this in more detail in
+Section 3.3.
+
+17
+
+A tetrapod, which is used as a unit of breakwaters in coastal
+engineering, has the lowest center of gravity among the regular
+polyhedrons. A tetrapod remains strong and stable due to the small
+distance between its center of gravity and its surface. This implies
+that stability against external forces depends on the distance from
+the center of gravity. Therefore, a point closer to the center of
+gravity becomes more stable within the structure of a tetrapod.
+Inspired by this four-legged concrete structure and the relationship
+between stability and distance from the center of gravity, in this
+study we attempt to develop a new measure for detecting outliers.
+The main idea of our research comes from the fact that if a data
+point is far from the center of gravity of its neighborhood (which
+means that the point is possibly outlying), then we could say that
+the point is unstable. We now begin our research by deﬁning the
+center of gravity from data.
+Let rk(p) denote a set of k nearest neighbors of an object p;
+namely,
+
+3. Proposed method
+
+rk ðpÞ ¼ fqjdðp; qÞ 6 dðp; pk Þg
+We now propose a new approach to outlier detection that aims to
+overcome the weaknesses of existing detection methods.
+Speciﬁcally, our method aims to (a) detect both local and global outliers, (b) be robust with respect to low density patterns, and (c) be
+invulnerable to its model parameter. To this end, in Section 3.1 we
+introduce the concept of center of gravity that inspires our proposed
+method. In Section 3.2, we describe the instability factor (which
+measures the degree of outlierness) in detail with an algorithm for
+detecting outliers. In Sections 3.3–3.5, we discuss several useful
+properties of the proposed method.
+3.1. Center of gravity
+Nature-inspired computing technologies have been developed
+to solve problems from many different application areas, such as
+robotics [18]. Evolutionary metaheuristic methods usually aiming
+to solve combinatorial optimization problems belong to a branch
+of nature-inspired computing, since several common algorithms
+were developed by observing how nature behaves. Examples
+include ant colony optimization [4], central force optimization
+[6], particle swarm optimization [12], and the gravitational search
+algorithm [21]. A new measure for detecting outliers in this study
+was also inspired by observing a real-world structure—the
+tetrapod.
+
+(a) as an outlier
+
+ð1Þ
+
+where d(p, q) is the distance between objects p and q, and pk is the k
+th nearest neighbor of object p. Note that the cardinality of rk(p) is
+k + 1, since the object p itself is also included. The center of gravity
+at a given rk(p) is then deﬁned as a centroid of the objects in rk(p),
+which is given by
+
+mk ðpÞ :¼
+
+X
+1
+xq
+k þ 1 q2r ðpÞ
+
+ð2Þ
+
+k
+
+where xq ¼ ðxq1 ; . . . ; xqd Þ is the coordinates of the object q observed
+in a d-dimensional space (under the assumption that the space is
+Euclidean).
+We now examine the movement of mk(p) by sequentially
+increasing k. Consider the example shown in Fig. 3. The object p
+under consideration is depicted as a red star; its nearest neighbors
+(pk’s) are the black stars, and the blue dots indicate the mk(p)’s.
+Fig. 3(a) shows the case of an outlier, and Fig. 3(b) shows the movement of mk(p) when p is an inlier. The ﬁgure shows that there is a
+difference in the movement of mk(p) between Fig. 3(a) and (b). If p
+is an inlier, then there is a small variation in the location change of
+mk(p). On the contrary, mk(p) changes a lot when p deviates from
+the other objects, which is considered as an outlier in this study.
+We deﬁne the degree of outlierness of an object using this notion.
+
+(b) as an inlier
+
+Fig. 3. Movement of mk(p) with increasing k value.
+
+18
+
+J. Ha et al. / Knowledge-Based Systems 63 (2014) 15–23
+
+hi ðpÞ ¼ dðmi ðpÞ; miþ1 ðpÞÞ; i ¼ 1; 2; . . . ; k  1
+
+ð3Þ
+
+Although the values of hi(p) are large, this does not necessarily
+mean that the ﬂuctuation of mk(p) is also large. Therefore, this
+measure is insufﬁcient to show the degree of outlierness. In addition, we take the absolute difference between hi(p) and hi+1(p), denoted as Dhi(p), which is given in Eq. (4).
+
+Dhi ðpÞ ¼ jhi ðpÞ  hiþ1 ðpÞj; i ¼ 1; 2; . . . ; k  2
+
+ð4Þ
+
+We expect measuring Dhi(p) to be more effective than using
+hi(p) to increase the ﬂuctuation difference between mk(pout) and
+mk(pin), which are the center of gravity with an outlier pout and
+an inlier pin, respectively. By summing all of the Dhi(p)’s, we ﬁnally
+quantify the cumulative ﬂuctuation of the center of gravity at a
+sequentially increasing value of i from 1 to k  2, which is used
+to measure the degree of outlierness of an object. We call this
+the instability factor, and INS(p, k), which is deﬁned in the following
+equation, denotes the factor.
+
+INSðp; kÞ ¼
+Fig. 4. Instability factor of the example shown in Fig. 3.
+
+3.2. Instability factor
+We deﬁne a few more quantities in order to measure the
+amount of movement of mk(p) . Let hi(p) denote the distance between mi(p), the center of gravity of ri(p), and mi+1(p), the center
+of gravity of ri+1(p), which is given in Eq. (3).
+
+k2
+X
+Dhi ðpÞ
+
+ð5Þ
+
+i¼1
+
+A high value of INS(p, k) indicates that p is a good candidate for
+an outlier. This implies that the position of p affects the stability of
+its neighborhood structure, which is why we call it the instability
+factor. Fig. 4 shows the computed values of the instability factor
+for the individual objects in the example shown in Fig. 3. As shown
+in the ﬁgure, the outlier has the highest instability factor of 0.32,
+which is about twice that of the others.
+
+Fig. 5. Outlier detection results of the three methods at a varying k value. (left: k = 50 , middle: k = 100 , right: k = 500).
+
+19
+
+J. Ha et al. / Knowledge-Based Systems 63 (2014) 15–23
+
+6
+
+k , which is one of its strengths. Several useful properties of the
+proposed method are discussed in detail in the following
+subsections.
+
+3
+
+3.3. Robust outlier detection
+
+1
+0
+
+800 1000
+
+Fig. 6. Instability values of the example shown in Fig. 5 at a varying k value.
+
+We now describe our proposed detection algorithm (called
+INS) by summarizing what we mentioned above. For each object
+in a given dataset, the proposed algorithm sequentially ﬁnds the
+nearest neighbors to the object as well as the centers of gravity.
+The instability factor is then calculated according to the variation
+in the centers of gravity. Speciﬁcally, the new algorithm is as
+follows.
+Algorithm. INS
+Input: A given data set D, number of nearest neighbors k, and
+number of outliers n
+Output: n objects with the highest INS(p, k)
+for each object p e D do
+for i
+1 to k do
+ﬁnd i th nearest neighbor of p
+compute mi(p)
+if i > 1 then compute hi-1(p)
+if i > 2 then compute Dhi-2(p)
+end for
+compute INS(p, k)
+end for
+select n objects with the highest INS(p, k) to be
+considered as outliers
+
+0.05
+
+0.05
+
+θ
+
+0.01
+
+0.01
+
+θ
+
+0.03
+
+0.015
+0.005
+
+θ
+
+0.025
+
+As most recent studies of outlier detection have done, the proposed method ranks outliers by scoring the degree of outlierness.
+Therefore, n objects with the highest instability factor are declared
+as outliers at the ﬁnal step of the INS algorithm. The value of k, which
+is the maximum number of nearest neighbors to be investigated,
+should be pre-determined. Unlike existing density-based and
+distance-based approaches, the proposed method is insensitive to
+
+0
+
+200
+
+600
+
+1000
+
+0.10
+
+(1)
+(2)
+(3)
+(4)
+(5)
+(6)
+(7)
+(8)
+(9)
+(10)
+
+θ
+
+600
+Index
+
+0.05
+
+400
+
+0
+
+200
+
+600
+
+1000
+
+0.00
+
+200
+
+0.03
+
+0
+
+0.15
+
+As we brieﬂy mentioned in Section 2.3, the outlier detection
+results can be affected by the number of nearest neighbors (k). Care
+should therefore be taken when choosing k in both density-based
+and distance-based approaches. However, our proposed method
+is robust with respect to changes in k. In this subsection, we discuss why existing approaches are vulnerable to the model parameter and how our method resolves this issue through a
+comparative study with an illustrative example. The LOF [2] and
+kNN method [20] were chosen as representatives of existing density-based and distance-based approaches, respectively.
+The dataset shown in Fig. 5 consists of 1180 objects that form
+three clusters. The clusters are Gaussian-distributed by the variance–covariance matrix Rj = j  I22, j = 0.5, 1.0, 1.5, where I22 denotes a 2  2 identity matrix. The value of j therefore adjusts the
+dispersion degree of the objects. Five hundred objects with j = 0.5
+and 300 objects each with j = 1.0, 1.5 were generated. Eighty outliers were then added to the dataset. Based on the synthetic dataset,
+which is an easy and typical problem in outlier detection, we applied the LOF, kNN, and INS detection methods with different values of k. For all three of the methods, the 80 objects with the
+highest outlierness scores were selected and colored red in the ﬁgure. In general, all three methods seemed to correctly detect the
+outliers for k = 50 and k = 100. However, the LOF and the kNN
+methods completely failed for k = 500, whereas the proposed
+method still seemed to be successful.
+We consider an object in the sparsest cluster at the top-left
+corner, which includes approximately 300 objects. As k increases
+above a certain number (roughly 300 in this example), the
+neighborhood set of the object should take its elements from
+other denser clusters. This deteriorates the underlying principle
+of LOF that compares the neighborhood density of an object with
+that of its neighbor. Therefore, the LOF failed to ﬁnd the ‘‘real
+locals’’ of objects from the dataset. As a result, the true outliers
+around the densest cluster become difﬁcult to detect, whereas
+the objects in the sparser clusters are incorrectly declared as
+outliers.
+A similar and erroneous result was obtained by the kNN method
+when k = 500, but for a different reason. Since the kNN approach
+simply calculates and compares the distance between an object
+and its nearest neighbor, this method tends to detect ‘‘globally outlying’’ objects as k increases. The most outlying objects were declared as outliers by the kNN method because of this property, as
+shown in the right panel of Fig. 5(b).
+However, the INS method consistently demonstrates good
+detection results regardless of the varying value of k. Recall that
+
+2
+
+INS
+
+4
+
+5
+
+k=500
+k=100
+k=50
+k=10
+
+0
+
+200
+
+600
+
+1000
+
+0
+
+200
+
+600
+
+k
+
+k
+
+k
+
+k
+
+(a)
+
+(b)
+
+(c)
+
+(d)
+
+Fig. 7. Instability plots.
+
+1000
+
+20
+
+J. Ha et al. / Knowledge-Based Systems 63 (2014) 15–23
+
+Fig. 8. Synthetic data and detection results by the three methods (k = 50).
+
+the instability factor cumulates the variation amount of mk(p).
+Although the neighborhood of an inlier of a certain cluster takes
+its elements from other clusters when k is large, the amount of
+total instability is mostly contributed by the variation in mk(p)’s
+with small values of k. In other words, since the proposed method
+
+examines all of the ri(p), i = 1, 2, . . ., k, unlike existing approaches,
+several large i values among all of the i’s do not greatly inﬂuence
+the instability factor. As a result, the proposed instability factor becomes insensitive to k. The robustness of the proposed method is
+shown again in the discussion of our numerical experiments,
+
+J. Ha et al. / Knowledge-Based Systems 63 (2014) 15–23
+
+21
+
+Fig. 9. Detection accuracies of the three detection methods over a range of k values.
+
+Fig. 10. Real data and detection results by the proposed method.
+
+which includes more complex and difﬁcult problems than the one
+in this example.
+3.4. Local to global detection
+Both density-based and distance-based approaches have their
+particular weaknesses, such as the low density patterns problem
+and the local density problem, because the former looks only at
+some locals and then ﬁnds the outliers, while the latter has a global
+
+view for a given dataset. This implies that the distance-based approaches barely detect local outliers and the density-based methods are not good at ﬁnding globally outlying objects. However,
+the proposed detection method can be used ﬂexibly to search for
+both local and global outliers by adjusting k. This results from
+the insensitivity of our proposed method to the parameter, as
+discussed in the previous subsection. Examined closely, Fig. 5(c)
+shows that according to an increase in k, our method tends to
+select more outliers around sparser clusters and unselect noise
+
+22
+
+J. Ha et al. / Knowledge-Based Systems 63 (2014) 15–23
+
+objects around the densest cluster. This example shows that the
+proposed method accurately ranks outliers. Therefore, it can be
+used for both the local and global detection of outliers.
+In addition, we observed the instability values of the objects in
+the example of Fig. 5. Fig. 6 shows the distribution of the instability
+values with four different values of k. The index on the horizontal
+axis is as follows: {(1500): the densest cluster, (501800): the
+right cluster, (8011100): the sparsest cluster, (11011180): noise
+objects}. This ﬁgure shows that with various values of k, the instability variation of a cluster increases as it becomes more sparse.
+Therefore, the proposed method selects the most outlying objects
+as k increases.
+3.5. Instability plot
+Our proposed method offers a useful plot that can be promptly
+constructed for any object in data. We compute hi(p) for each i from
+1 to k1 in the INS algorithm. By plotting the hi(p) values on the
+i-axis, we can obtain useful information about the number and
+sizes of clusters in the data. We call this an instability plot, and
+the examples are shown in Fig. 7.
+Fig. 7(a) is the plot for an inlying object in the densest cluster in
+Fig. 5. The densest cluster has 500 objects, and hi(p) gradually decreases as i increases up to 500. The reason for this decrease is that
+the location of the center of gravity does not change much until we
+examine the neighborhood of the 500 objects. However, as soon as
+the neighborhood includes another object that is far from the cluster, the location of the center of gravity changes considerably. As a
+result, hi(p) increases. This implies that the object of this plot may
+be an inlier of a cluster with approximately 500 objects. We picked
+up an object from each of the other sparser clusters and constructed their instability plots, which are shown in Fig. 7(b) and
+(c), respectively. A similar inference can be drawn from the plots.
+We can presume that the object of either Fig. 7(b) or (c) may belong to a cluster consisting of approximately 300 objects. However,
+a totally different pattern was obtained from the plot of an outlier,
+as shown in Fig. 7(d). The evident patterns of this plot are that hi(p)
+ﬂuctuates a lot at the beginning, but there is no big jump in the
+value. These patterns correspond to the fact that an outlier does
+not belong to any cluster. By examining the plots for all of the
+objects in the data, we may be able to determine roughly how
+many clusters exist. However, obtaining rich information about
+the number and sizes of clusters requires a large value of k.
+4. Experiments
+
+880 objects are included in the dataset, and 80 objects (9.1%) are
+outliers. The LOF method is not expected to work well for this dataset. Data 4 and 5 have both problems. As shown in Fig. 8(d) and (e),
+these datasets have low density patterns and different degrees of
+clusters. Data 4 has 1700 objects, where 56 objects (3.3%) are outliers, while data 5 consists of 1900 objects with 64 noise objects
+(3.37%). The outlier detection results of each method are followed
+by the original data. The results were obtained with the value of
+k = 50 for all three methods. In agreement with the previous results, the objects with the highest outlierness scores (i.e., 85 objects for data 1, 45 objects for data 2, 80 objects for data 3, 56
+objects for data 4, and 64 objects for data 5) by each method are
+colored red. There is no great difference apparent among the three
+methods in detection performance for data 1. As expected, the kNN
+method completely failed to detect the outliers in data 2, whereas
+the LOF performed best. The INS method outperformed the kNN,
+but not the LOF. When k = 50, all three methods showed similar
+detection results for data 3. However, as k increases, the superiority of the INS method over the existing approaches becomes more
+apparent, as shown in Fig. 9(c). As shown in the detection results
+for data 4 and 5, the proposed INS method clearly outperformed
+the existing approaches.
+We also tested the detection methods over a wide range of k
+and their detection accuracies are shown in Fig. 9. All three of
+the methods show similar accuracies for small values of k.
+However, as k increases, the detection accuracies of kNN and LOF
+decrease rapidly, whereas the proposed method remains highly
+accurate. These experimental results demonstrate the robustness
+of the proposed approach.
+4.2. Wine data
+We also applied the proposed method to two real-world datasets; the red and white wine datasets obtained from the University
+of California, Irvine (UCI) machine learning repository [24]. The red
+wine dataset contains a total of 1599 instances, and the white wine
+dataset has 4898 instances, both observed on 12 variables. After
+computing the outlierness scores using the instability factor, we
+selected 1% of the total observations for outliers. Since the datasets
+are multi-dimensional, we employed principal component analysis
+for the purpose of visualization. Each dataset was plotted on the
+space of two principal components that explain approximately
+99% of the total variability. Fig. 10 shows the red and white wine
+datasets. The red stars in the plots are the objects with the highest
+instability values, and our method successfully detected the most
+outlying objects in the datasets.
+
+4.1. Synthetic examples
+5. Conclusions
+A comparative study based on ﬁve synthetic datasets was
+conducted in order to show the effectiveness of the proposed
+method. The datasets were designed to consider the various cluster
+patterns, different degrees of cluster density, and different cluster
+sizes in order to evaluate the INS method in a harsh testing environment. We compared the performance of our method with those
+of two existing approaches (the LOF and the kNN).
+Fig. 8 shows the test datasets and the outlier detection results of
+the three methods. Data 1 shown in Fig. 8(a) is the easiest case, in
+which four normally distributed clusters with uniformly distributed outliers exist. This dataset consists of 1000 objects, of which
+8.5% (85 objects) are outliers. A total of 1641 objects are included
+in data 2 (see Fig. 8(b)), which is an example having only a local
+density problem. Forty-ﬁve objects among those (2.7%) are
+supposed to be outliers. The kNN method would have difﬁculty
+correctly detecting the noise objects in this dataset. Data 3 shown
+in Fig. 8(c) involves only a low density patterns problem. A total of
+
+In this study, we propose a new method for outlier detection.
+The proposed method is built on the basis of the center of gravity,
+which results in a novel measure that scores the degree of outlierness. We named this new measure the instability factor. An object
+with a high instability factor is a promising candidate for an outlier. Unlike existing distance-based and density-based approaches,
+our method is robust with respect to changes in the model parameter k. In addition to the robustness, it can be used ﬂexibly for both
+local and global detection of outliers by controlling the parameter.
+Our proposed method offers a useful instability plot that can provide information about data, such as the number and size of clusters. Using ﬁve synthetic datasets, we conﬁrmed that the proposed
+method accurately detects outliers from data with low density patterns as well as different degrees of cluster density. The results
+indicate that the proposed approach overcomes the local density
+and low density patterns problem that have been troublesome in
+
+J. Ha et al. / Knowledge-Based Systems 63 (2014) 15–23
+
+existing approaches. Results from the real datasets also demonstrated the effectiveness of the proposed method.
+Acknowledgments
+This research was supported by Basic Science Research Program
+through the National Research Foundation of Korea (NRF) funded by
+the Ministry of Education, Science and Technology (2012R1A1
+A1012153).
+References
+[1] V. Barnett, T. Lewis, Outliers in Statistical Data, John Wiley and Sons, 1994.
+[2] M. Breunig, H.P. Kriegel, R.T. Ng, J. Sander, LOF: Identifying density-based local
+outliers, in: Proceedings of the 2000 ACM SIGMOD International Conference on
+Management of Data, 2000, pp. 93–104.
+[3] V. Chandola, A. Banerjee, V. Kumar, Anomaly detection: a survey, ACM Comput.
+Surv. 41 (2009) 1–58.
+[4] M. Dorigo, G. Di Caro, Ant colony optimization: a new meta-heuristic, in:
+Proceedings of the 1999 Congress on Evolutionary Computation, 1999, pp.
+1470–1477.
+[5] H. Fan, O.R. Zaiane, A. Foss, J. Wu, Resolution-based outlier factor: detecting the
+top-n most outlying data points in engineering data, Knowl. Inf. Syst. 19 (2009)
+31–51.
+[6] R.A. Formato, Central force optimization: a new metaheuristic with
+applications in applied electromagnetics, Prog. Electromagn. Res. 77 (2007)
+425–491.
+[7] V. Hautamaki, L. Karkkainen, P. Franti, Outlier detection using k-nearest
+neighbour graph, in: Proceedings of the 17th International Conference on
+Pattern Recognition, 2004, pp. 430–433.
+[8] D. Hawkins, Identiﬁcation of Outliers, Chapman and Hall, 1980.
+[9] A. Jain, M. Murty, P. Flynn, Data clustering: a review, ACM Comput. Surv. 31
+(1999) 264–323.
+
+23
+
+[10] W. Jin, K.H. Tung, J. Han, W. Wang, Ranking outliers using symmetric
+neighborhood relationship, Lect. Notes. Artif. Intell. 3918 (2006) 577–593.
+[11] T. Johnson, I. Kwok, R. Ng, Fast computation of 2-dimensional depth contours,
+in: Proceedings of the 4th International Conference on Knowledge Discovery
+and Data Mining, 1998, pp. 224–228.
+[12] J. Kennedy, R. Eberhart, Particle swarm optimization, in: Proceedings of IEEE
+International Conference on Neural Networks, 1995, pp. 1942–1948.
+[13] E. M. Knorr, R. T. Ng, A uniﬁed approach for mining outliers, in: Proceedings of
+the 1997 conference of the Centre for Advanced Studies on Collaborative
+research, 1997, pp. 1–13.
+[14] E.M. Knorr, R.T. Ng, Algorithms for mining distance-based outliers in large
+datasets, in: Proceedings of Very Large Data Base, 1998, pp. 392–403.
+[15] A. Koufakou, M. Georgiopoulos, A fast outlier detection strategy for distributed
+high-dimensional data sets with mixed attributes, Data Min. Knowl. Disc. 20
+(2010) 259–289.
+[16] H.-P. Kriegel, P. Kroger, E. Schubert, A. Zimek, LoOP: local outlier probabilities,
+in Proceedings of the 18th ACM Conference on Information and Knowledge
+Management, 2009, pp. 1649–1652.
+[17] J.-S. Lee, S. Olafsson, Data clustering by minimizing disconnectivity, Inform.
+Sci. 181 (4) (2011) 732–746.
+[18] P. Marrow, Nature-inspired computing technology and applications, BT
+Technol. J. 18 (2000) 13–23.
+[19] S. Papadimitriou, H. Kitagawa, P. B. Gibbons, LOCI: fast outlier detection using
+the local correlation integral, in: Proceedings of the 19th International
+Conference on Data, Engineering, 2003, pp. 314–326.
+[20] S. Ramaswamy, R. Rastogi, K. Shim, Efﬁcient algorithms for mining outliers
+from large data sets, in: Proceedings of the 2000 ACM SIGMOD International
+Conference on Management of data, 2000, pp. 427–438.
+[21] E. Rashedi, H. Nezamabadi-pour, S. Saryazdi, GSA: a gravitational search
+algorithm, Inform. Sci. 179 (2009) 2232–2248.
+[22] P. Rousseeuw, A. Leroy, Robust Regression and Outlier Detection, John Wiley
+and Sons, 1987.
+[23] J. Tang, Z. Chen, A.W. Fu, D.W. Cheung, Enhancing effectiveness outlier
+detections for low density patterns, Lect. Notes Artif. Intell. 2336 (2002) 535–
+548.
+[24] UCI Repository of Machine Learning Databases. University of California, Irvine,
+CA. <http://www.ics.uci.edu/~mlearn/MLRepository.html/>.
+
+
